@@ -245,9 +245,15 @@
       body { padding: 24px 12px 32px; }
       .panel { padding: 15px 13px; }
       .scale-card { padding: 12px 9px; }
-      .tray { gap: 0; }
-      .ball { width: 42px; height: 44px; padding: 2px; border-radius: 12px; }
-      .ball svg { width: 38px; height: 38px; }
+      .tray {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        width: min(100%, 336px);
+        margin-inline: auto;
+        gap: 0;
+      }
+      .ball { width: 100%; min-width: 0; height: 44px; padding: 2px; border-radius: 12px; }
+      .ball svg { width: min(38px, 100%); height: auto; }
       .scale-picker { column-gap: 6px; row-gap: 3px; }
       .pan-choice { min-height: 44px; padding: 6px; font-size: 12px; }
     }
