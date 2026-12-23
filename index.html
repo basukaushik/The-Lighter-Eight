@@ -1,44 +1,18 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f8fc">
+  <meta name="theme-color" content="#111923">
   <title>The Lighter Eight</title>
   <style>
     :root {
-      color-scheme: light;
+      color-scheme: dark;
       font-family: "Source Sans", system-ui, sans-serif;
       color: var(--text);
       background: var(--page-bg);
       font-synthesis: none;
       text-rendering: optimizeLegibility;
-      --text: #233247;
-      --text-secondary: #4b5c72;
-      --page-bg: #f5f8fc;
-      --page-glow: #eaf3ff;
-      --surface: #fff;
-      --surface-alt: #f4f7fb;
-      --muted: #718096;
-      --line: #dce5ef;
-      --soft-border: #8297b055;
-      --control-border: #788fa9;
-      --button-border: #c8d3df;
-      --hover-bg: #f6f9fc;
-      --hover-border: #9fb0c2;
-      --focus: #6c91ba;
-      --green: #2f9e44;
-      --green-dark: #258238;
-      --success-bg: #edfbf0;
-      --success-border: #b7e4c2;
-      --success-text: #237b36;
-      --error-bg: #fff1f1;
-      --error-border: #f1c1c1;
-      --error-text: #a52c35;
-    }
-
-    :root[data-theme="dark"] {
-      color-scheme: dark;
       --text: #e3ebf5;
       --text-secondary: #c0ccda;
       --page-bg: #111923;
@@ -53,38 +27,14 @@
       --hover-bg: #273648;
       --hover-border: #72859b;
       --focus: #8db5df;
+      --green: #2f9e44;
+      --green-dark: #258238;
       --success-bg: #173323;
       --success-border: #2d6540;
       --success-text: #a5e6b3;
       --error-bg: #3a2226;
       --error-border: #774047;
       --error-text: #f1a4aa;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root[data-theme="system"] {
-        color-scheme: dark;
-        --text: #e3ebf5;
-        --text-secondary: #c0ccda;
-        --page-bg: #111923;
-        --page-glow: #1b2b3c;
-        --surface: #1c2735;
-        --surface-alt: #263547;
-        --muted: #a1b0c2;
-        --line: #354457;
-        --soft-border: #8297b066;
-        --control-border: #71869e;
-        --button-border: #48596d;
-        --hover-bg: #273648;
-        --hover-border: #72859b;
-        --focus: #8db5df;
-        --success-bg: #173323;
-        --success-border: #2d6540;
-        --success-text: #a5e6b3;
-        --error-bg: #3a2226;
-        --error-border: #774047;
-        --error-text: #f1a4aa;
-      }
     }
 
     * { box-sizing: border-box; }
@@ -111,31 +61,6 @@
     .page {
       width: min(100%, 980px);
       margin: 0 auto;
-    }
-
-    .theme-control {
-      display: grid;
-      gap: 3px;
-      margin: 0 0 .35rem;
-      color: var(--muted);
-      font-size: .9rem;
-      font-weight: 700;
-    }
-
-    .heading-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-    }
-
-    .theme-control select {
-      padding: 5px 8px;
-      border: 1px solid var(--control-border);
-      border-radius: 6px;
-      background: var(--surface);
-      color: var(--text);
-      font: inherit;
     }
 
     .kicker {
@@ -223,8 +148,7 @@
     .ball svg { width: 54px; height: 54px; pointer-events: none; }
     .ball:not(:disabled):hover { background: #8aa1bd20; transform: translateY(-2px); }
     .ball.answer:disabled { opacity: 1; }
-    .ball:focus-visible, .pan-choice:focus-visible, .action:focus-visible,
-    .theme-control select:focus-visible {
+    .ball:focus-visible, .pan-choice:focus-visible, .action:focus-visible {
       outline: 3px solid var(--focus);
       outline-offset: 2px;
     }
@@ -352,11 +276,6 @@
       .pan-choice { min-height: 44px; padding: 6px; font-size: 12px; }
     }
 
-    @media (max-width: 480px) {
-      .heading-row { flex-direction: column; align-items: stretch; gap: 0; }
-      .theme-control { align-self: flex-end; margin-top: 4px; }
-    }
-
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
@@ -366,17 +285,7 @@
   <main class="page">
     <header>
       <div class="kicker">Logic puzzle · Two weighings</div>
-      <div class="heading-row">
-        <h1>The Lighter Eight</h1>
-        <div class="theme-control">
-          <label for="theme-mode">Theme</label>
-          <select id="theme-mode">
-            <option value="system">System</option>
-            <option value="light">Light</option>
-            <option value="dark" selected>Dark</option>
-          </select>
-        </div>
-      </div>
+      <h1>The Lighter Eight</h1>
       <p class="sub">Find the one ball that weighs less in exactly two weighings.</p>
     </header>
 
@@ -700,20 +609,6 @@
       resetGame();
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
     });
-    const themeMode = document.getElementById("theme-mode");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
-    function applyTheme() {
-      const theme = themeMode.value;
-      document.documentElement.dataset.theme = theme;
-      document.querySelector('meta[name="theme-color"]').content =
-        theme === "dark" ? "#111923" : theme === "light" ? "#f5f8fc" :
-          prefersDark.matches ? "#111923" : "#f5f8fc";
-    }
-    themeMode.addEventListener("change", applyTheme);
-    prefersDark.addEventListener("change", () => {
-      if (themeMode.value === "system") applyTheme();
-    });
-    applyTheme();
     resetGame();
   </script>
 </body>
