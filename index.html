@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fc">
+  <title>The Lighter Eight</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Source Sans", system-ui, sans-serif;
+      color: #233247;
+      background: #f5f8fc;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #718096;
+      --line: #dce5ef;
+      --green: #2f9e44;
+      --green-dark: #258238;
+    }
+
+    * { box-sizing: border-box; }
+
+    @font-face {
+      font-family: "Source Sans";
+      src: url("./assets/source-sans-variable.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      padding: 32px 18px 48px;
+      background:
+        radial-gradient(ellipse at 50% 0, #eaf3ff 0, transparent 42rem),
+        #f5f8fc;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(100%, 980px);
+      margin: 0 auto;
+    }
+
+    .kicker {
+      color: #7889a1;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: .15rem 0 .35rem;
+      padding-top: .06em;
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 850;
+      letter-spacing: -.05em;
+      line-height: 1.2;
+    }
+
+    .sub {
+      margin: 0 0 1.2rem;
+      color: var(--muted);
+    }
+
+    .panel {
+      margin: 16px 0;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 8px 24px #23324708;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-size: 1.04rem;
+      font-weight: 750;
+    }
+
+    details ol {
+      margin: 14px 0 0;
+      padding-left: 1.35rem;
+      color: #4b5c72;
+      line-height: 1.6;
+    }
+
+    details li + li { margin-top: 7px; }
+
+    .section-heading {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .caption {
+      margin: 6px 0 10px;
+      color: var(--muted);
+      font-size: .91rem;
+      line-height: 1.45;
+    }
+
+    .tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      min-height: 64px;
+    }
+
+    .ball {
+      display: grid;
+      width: 62px;
+      height: 62px;
+      padding: 3px;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .16s ease, background .16s ease;
+    }
+
+    .ball svg { width: 54px; height: 54px; pointer-events: none; }
+    .ball:not(:disabled):hover { background: #8aa1bd20; transform: translateY(-2px); }
+    .ball.answer:disabled { opacity: 1; }
+    .ball:focus-visible, .pan-choice:focus-visible, .action:focus-visible {
+      outline: 3px solid #6c91ba;
+      outline-offset: 2px;
+    }
+    .ball:disabled { opacity: .38; cursor: not-allowed; }
+
+    .scale-card {
+      margin: 12px 0;
+      padding: 14px;
+      border: 1px solid #8297b055;
+      border-radius: 18px;
+      background: #fff;
+    }
+
+    .scale-title {
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .scale-status { color: #8294a7; font-weight: 600; }
+
+    .scale-picker {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 8px;
+      row-gap: 4px;
+      align-items: center;
+      width: min(100%, 720px);
+      margin: 0 auto;
+    }
+
+    .machine { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
+    .scale-art { display: block; width: 100%; height: auto; }
+
+    .pan-choice {
+      width: min(80%, 190px);
+      min-height: 48px;
+      padding: 8px;
+      border: 1px solid #788fa9;
+      border-radius: 7px;
+      background: #f4f7fb;
+      color: #26384d;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      justify-self: center;
+      touch-action: manipulation;
+    }
+
+    .pan-choice.active { border-color: var(--green); background: var(--green); color: #fff; }
+    .pan-choice:disabled { opacity: .45; cursor: not-allowed; }
+
+    .scale-art [data-ball-id] { cursor: pointer; }
+    .scale-art [data-ball-id]:hover { filter: brightness(1.08); }
+    .scale-art [data-ball-id]:focus { outline: 3px solid #486c91; }
+
+    .action {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 16px;
+      border: 1px solid #c8d3df;
+      border-radius: 7px;
+      background: #fff;
+      color: #29394e;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+    }
+
+    .action:hover:not(:disabled) { background: #f6f9fc; border-color: #9fb0c2; }
+    .action[hidden] { display: none; }
+    .action:active:not(:disabled) { transform: translateY(1px); }
+    .action.primary, .action.primary:hover:not(:disabled) {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+    }
+    .action.primary:hover:not(:disabled) { background: var(--green-dark); }
+    .action:disabled { opacity: .48; cursor: not-allowed; }
+
+    .scale-note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    hr {
+      height: 1px;
+      margin: 22px 0;
+      border: 0;
+      background: var(--line);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.35rem;
+      letter-spacing: -.02em;
+    }
+
+    .result {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 650;
+    }
+    .result.success { border: 1px solid #b7e4c2; background: #edfbf0; color: #237b36; }
+    .result.error { border: 1px solid #f1c1c1; background: #fff1f1; color: #a52c35; }
+
+    @media (max-width: 600px) {
+      body { padding: 24px 12px 32px; }
+      .panel { padding: 15px 13px; }
+      .scale-card { padding: 12px 9px; }
+      .tray { gap: 2px; }
+      .ball { width: 42px; height: 44px; padding: 2px; border-radius: 12px; }
+      .ball svg { width: 38px; height: 38px; }
+      .scale-picker { column-gap: 6px; row-gap: 3px; }
+      .pan-choice { min-height: 44px; padding: 6px; font-size: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="kicker">Logic puzzle · Two weighings</div>
+      <h1>The Lighter Eight</h1>
+      <p class="sub">Find the one ball that weighs less in exactly two weighings.</p>
+    </header>
+
+    <details class="panel" open>
+      <summary>How to play</summary>
+      <ol>
+        <li>Eight balls look identical, but exactly one is lighter.</li>
+        <li>Select the <strong>left</strong> or <strong>right</strong> pan first, then select balls from the tray to move them into that pan.</li>
+        <li>After both weighings, select the ball you believe is lighter.</li>
+      </ol>
+    </details>
+
+    <section class="panel" aria-labelledby="tray-title">
+      <h2 class="section-heading" id="tray-title">Ball tray</h2>
+      <div class="tray" id="tray" aria-label="Ball tray"></div>
+    </section>
+
+    <section class="scale-card" id="scale-1" aria-labelledby="scale-1-title"></section>
+    <section class="scale-card" id="scale-2" aria-labelledby="scale-2-title"></section>
+
+    <hr>
+    <section aria-labelledby="guess-title">
+      <h2 id="guess-title">Identify the lighter ball</h2>
+      <div class="tray" id="guess-picker" aria-label="Choose the lighter ball"></div>
+      <div id="result" aria-live="polite"></div>
+    </section>
+    <button class="action" id="new-puzzle" type="button" style="margin-top:16px" hidden>New random puzzle</button>
+  </main>
+
+  <script>
+    "use strict";
+
+    const palette = [
+      { name: "red", light: "#ff6b6b", dark: "#c92a45" },
+      { name: "orange", light: "#ff9f43", dark: "#e76f00" },
+      { name: "yellow", light: "#ffd166", dark: "#e2a900" },
+      { name: "green", light: "#51cf66", dark: "#218c45" },
+      { name: "cyan", light: "#22b8cf", dark: "#087f9b" },
+      { name: "blue", light: "#4dabf7", dark: "#1766bd" },
+      { name: "purple", light: "#9775fa", dark: "#6741d9" },
+      { name: "pink", light: "#f06595", dark: "#c2255c" }
+    ];
+    const MAX_BALLS_PER_PAN = 4;
+    const ballNumbers = [1, 2, 3, 4, 5, 6, 7, 8];
+    let lightBall;
+    let scales;
+    let activeSides;
+    let results;
+    let guess;
+
+    function resetGame() {
+      lightBall = Math.floor(Math.random() * 8) + 1;
+      scales = {
+        1: { left: [], right: [] },
+        2: { left: [], right: [] }
+      };
+      activeSides = { 1: null, 2: null };
+      results = {};
+      guess = null;
+      render();
+    }
+
+    function activeScaleNumber() {
+      if (results[1] === undefined) return 1;
+      if (results[2] === undefined) return 2;
+      return null;
+    }
+
+    function ballInputEnabled() {
+      const number = activeScaleNumber();
+      return number !== null && activeSides[number] !== null;
+    }
+
+    function ballAvailable(number, scaleNumber) {
+      const scale = scales[scaleNumber];
+      const side = activeSides[scaleNumber];
+      return side !== null
+        && scale[side].length < MAX_BALLS_PER_PAN
+        && !scale.left.includes(number)
+        && !scale.right.includes(number);
+    }
+
+    function addBall(scale, ball, side) {
+      if (scale[side].length >= MAX_BALLS_PER_PAN
+          || scale.left.includes(ball)
+          || scale.right.includes(ball)) return false;
+      scale[side].push(ball);
+      scale[side].sort((a, b) => a - b);
+      if (scale[side].length === MAX_BALLS_PER_PAN) {
+        const other = side === "left" ? "right" : "left";
+        activeSides[activeScaleNumber()] =
+          scale[other].length < MAX_BALLS_PER_PAN ? other : null;
+      }
+      return true;
+    }
+
+    function moveBall(ball, sourceNumber, destinationNumber, side) {
+      const source = scales[sourceNumber];
+      const destination = scales[destinationNumber];
+      if (!source.left.includes(ball) && !source.right.includes(ball)) return false;
+      if (!addBall(destination, ball, side)) return false;
+      source.left = source.left.filter(item => item !== ball);
+      source.right = source.right.filter(item => item !== ball);
+      return true;
+    }
+
+    function remainingBalls() {
+      const placed = new Set(
+        Object.values(scales).flatMap(scale => [...scale.left, ...scale.right])
+      );
+      return ballNumbers.filter(ball => !placed.has(ball));
+    }
+
+    function ballSvg(ball, size = 64) {
+      const color = palette[ball - 1];
+      const gradient = `ball-gradient-${ball}-${size}`;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><radialGradient id="${gradient}" cx="30%" cy="24%" r="76%">
+          <stop offset="0%" stop-color="#fff" stop-opacity=".85"/>
+          <stop offset="22%" stop-color="${color.light}"/>
+          <stop offset="100%" stop-color="${color.dark}"/>
+        </radialGradient></defs>
+        <circle cx="32" cy="34" r="25" fill="#152235" opacity=".14"/>
+        <circle cx="32" cy="30" r="25" fill="url(#${gradient})" stroke="#fff" stroke-opacity=".72" stroke-width="2"/>
+        <ellipse cx="23" cy="20" rx="8" ry="4.5" fill="#fff" opacity=".58" transform="rotate(-32 23 20)"/>
+      </svg>`;
+    }
+
+    function ballButton(ball, enabled, onSelect, extraClass = "") {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `ball${extraClass ? ` ${extraClass}` : ""}`;
+      button.disabled = !enabled;
+      button.setAttribute("aria-label", `${palette[ball - 1].name} ball`);
+      button.title = `Select the ${palette[ball - 1].name} ball`;
+      button.innerHTML = ballSvg(ball);
+      button.addEventListener("click", onSelect);
+      return button;
+    }
+
+    function drawScale(number) {
+      const scale = scales[number];
+      const outcome = results[number];
+      const locked = outcome !== undefined;
+      const canChoosePan = !locked && (number === 1 || results[1] !== undefined);
+      const canPickFromMachine = number === 1
+        && activeScaleNumber() === 2
+        && ballInputEnabled();
+      const selectable = new Set(
+        [...scale.left, ...scale.right].filter(ball => ballAvailable(ball, 2))
+      );
+      const tilt = outcome === "Left pan is lighter" ? 10
+        : outcome === "Right pan is lighter" ? -10 : 0;
+
+      const card = document.getElementById(`scale-${number}`);
+      card.replaceChildren();
+      const title = document.createElement("div");
+      title.className = "scale-title";
+      title.id = `scale-${number}-title`;
+      title.innerHTML = `Scale ${number} <span class="scale-status">· ${locked ? "Complete" : "Open"}</span>`;
+      card.append(title);
+
+      const picker = document.createElement("div");
+      picker.className = "scale-picker";
+      const leftButton = panButton(number, "left", canChoosePan);
+      const rightButton = panButton(number, "right", canChoosePan);
+      const machine = document.createElement("div");
+      machine.className = "machine";
+      machine.innerHTML = scaleSvg(number, tilt, scale, selectable, number === 1 && locked);
+      machine.querySelectorAll("[data-ball-id]").forEach(ballElement => {
+        const activate = () => {
+          if (!canPickFromMachine) return;
+          const ball = Number(ballElement.getAttribute("data-ball-id"));
+          const side = activeSides[2];
+          if (side && ballAvailable(ball, 2) && moveBall(ball, 1, 2, side)) render();
+        };
+        ballElement.addEventListener("click", activate);
+        ballElement.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            activate();
+          }
+        });
+      });
+      picker.append(leftButton, machine, rightButton);
+      card.append(picker);
+
+      const weighButton = document.createElement("button");
+      weighButton.type = "button";
+      weighButton.className = "action primary";
+      weighButton.textContent = "Weigh";
+      const leftCount = scale.left.length;
+      const rightCount = scale.right.length;
+      weighButton.disabled = locked || leftCount === 0 || rightCount === 0
+        || leftCount !== rightCount
+        || (number === 2 && results[1] === undefined);
+      weighButton.addEventListener("click", () => {
+        results[number] = weigh(scale.left, scale.right);
+        activeSides[number] = null;
+        render();
+      });
+      card.append(weighButton);
+
+      if (!locked) {
+        let note = "";
+        if ((leftCount || rightCount) && leftCount !== rightCount) {
+          note = "Place the same number of balls on both pans.";
+        } else if (results[1] === undefined && number === 2) {
+          note = "Complete Scale 1 before using Scale 2.";
+        }
+        if (note) {
+          const caption = document.createElement("p");
+          caption.className = "scale-note";
+          caption.textContent = note;
+          card.append(caption);
+        }
+      }
+    }
+
+    function panButton(number, side, canChoosePan) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `pan-choice${activeSides[number] === side ? " active" : ""}`;
+      button.textContent = `Select ${side} pan`;
+      button.disabled = !canChoosePan || scales[number][side].length >= MAX_BALLS_PER_PAN;
+      button.setAttribute("aria-pressed", String(activeSides[number] === side));
+      button.addEventListener("click", () => {
+        activeSides[number] = side;
+        render();
+      });
+      return button;
+    }
+
+    function scaleSvg(number, tilt, scale, selectable, dimUnavailable) {
+      const ballMarkup = (balls, center) => {
+        const spacing = 19;
+        const firstX = center - spacing * (balls.length - 1) / 2;
+        return balls.map((ball, index) => {
+          const x = firstX + index * spacing;
+          const isSelectable = selectable.has(ball);
+          const disabled = dimUnavailable && !isSelectable;
+          return `<g ${isSelectable ? `data-ball-id="${ball}" role="button" tabindex="0" aria-label="Select ${palette[ball - 1].name} ball"` : ""} ${disabled ? 'opacity=".38"' : ""}>
+            <defs><radialGradient id="scale-${number}-gradient-${ball}" cx="30%" cy="24%" r="76%">
+              <stop offset="0%" stop-color="#fff" stop-opacity=".85"/>
+              <stop offset="22%" stop-color="${palette[ball - 1].light}"/>
+              <stop offset="100%" stop-color="${palette[ball - 1].dark}"/>
+            </radialGradient></defs>
+            <circle cx="${x}" cy="124" r="10" fill="#152235" opacity=".14"/>
+            <circle cx="${x}" cy="121" r="10" fill="url(#scale-${number}-gradient-${ball})" stroke="#fff" stroke-opacity=".85" stroke-width="1.2"/>
+            <ellipse cx="${x - 3}" cy="117" rx="3.3" ry="1.9" fill="#fff" opacity=".6" transform="rotate(-32 ${x - 3} 117)"/>
+          </g>`;
+        }).join("");
+      };
+      return `<svg class="scale-art" viewBox="30 35 300 170" role="group" aria-label="Illustration of the balance scale">
+        <defs>
+          <linearGradient id="scale-metal-${number}" x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stop-color="#d9e7f5"/><stop offset="100%" stop-color="#8199b5"/></linearGradient>
+          <linearGradient id="scale-base-${number}" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#6b8eb6"/><stop offset="100%" stop-color="#344b68"/></linearGradient>
+        </defs>
+        <ellipse cx="180" cy="190" rx="110" ry="10" fill="#17283c" opacity=".12"/>
+        <path d="M180 63 L145 181 H215 Z" fill="url(#scale-metal-${number})" stroke="#7088a4" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="113" y="178" width="134" height="13" rx="6.5" fill="url(#scale-base-${number})"/>
+        <circle cx="180" cy="65" r="9" fill="#ffd166" stroke="#fff" stroke-width="3"/>
+        <g transform="rotate(${tilt} 180 65)" fill="none" stroke="#536b86" stroke-linecap="round" stroke-width="4">
+          <path d="M56 65 H304"/><path d="M68 66 L55 128 M106 66 L119 128"/>
+          <path d="M254 66 L241 128 M292 66 L305 128"/>
+          <path d="M48 130 Q87 148 126 130"/><path d="M234 130 Q273 148 312 130"/>
+          <path d="M58 62 H106 M254 62 H302" stroke-width="7"/>
+        </g>
+        <g transform="rotate(${tilt} 180 65)">${ballMarkup(scale.left, 87)}${ballMarkup(scale.right, 273)}</g>
+        <circle cx="180" cy="65" r="6" fill="#f3b928"/>
+      </svg>`;
+    }
+
+    function weigh(left, right) {
+      const leftWeight = left.reduce((total, ball) => total + (ball === lightBall ? 9 : 10), 0);
+      const rightWeight = right.reduce((total, ball) => total + (ball === lightBall ? 9 : 10), 0);
+      if (leftWeight < rightWeight) return "Left pan is lighter";
+      if (rightWeight < leftWeight) return "Right pan is lighter";
+      return "Pans balance";
+    }
+
+    function render() {
+      const tray = document.getElementById("tray");
+      tray.replaceChildren();
+      const currentScale = activeScaleNumber();
+      remainingBalls().forEach(ball => {
+        const enabled = currentScale !== null && ballAvailable(ball, currentScale);
+        tray.append(ballButton(ball, enabled, () => {
+          const side = activeSides[currentScale];
+          if (side && addBall(scales[currentScale], ball, side)) render();
+        }));
+      });
+
+      drawScale(1);
+      drawScale(2);
+
+      const guessPicker = document.getElementById("guess-picker");
+      guessPicker.replaceChildren();
+      const attemptsDone = results[1] !== undefined && results[2] !== undefined;
+      ballNumbers.forEach(ball => {
+        const extraClass = guess !== null && ball === lightBall ? "answer" : "";
+        guessPicker.append(ballButton(ball, attemptsDone && guess === null, () => {
+          guess = ball;
+          render();
+        }, extraClass));
+      });
+      const result = document.getElementById("result");
+      result.replaceChildren();
+      if (guess !== null) {
+        const message = document.createElement("div");
+        message.className = `result ${guess === lightBall ? "success" : "error"}`;
+        message.textContent = guess === lightBall
+          ? "Correct — that's the lighter ball."
+          : "Not quite. The highlighted ball is the lighter one.";
+        result.append(message);
+      }
+      document.getElementById("new-puzzle").hidden = guess === null;
+    }
+
+    document.getElementById("new-puzzle").addEventListener("click", resetGame);
+    resetGame();
+  </script>
+</body>
+</html>
