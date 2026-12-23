@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,14 +9,82 @@
     :root {
       color-scheme: light;
       font-family: "Source Sans", system-ui, sans-serif;
-      color: #233247;
-      background: #f5f8fc;
+      color: var(--text);
+      background: var(--page-bg);
       font-synthesis: none;
       text-rendering: optimizeLegibility;
+      --text: #233247;
+      --text-secondary: #4b5c72;
+      --page-bg: #f5f8fc;
+      --page-glow: #eaf3ff;
+      --surface: #fff;
+      --surface-alt: #f4f7fb;
       --muted: #718096;
       --line: #dce5ef;
+      --soft-border: #8297b055;
+      --control-border: #788fa9;
+      --button-border: #c8d3df;
+      --hover-bg: #f6f9fc;
+      --hover-border: #9fb0c2;
+      --focus: #6c91ba;
       --green: #2f9e44;
       --green-dark: #258238;
+      --success-bg: #edfbf0;
+      --success-border: #b7e4c2;
+      --success-text: #237b36;
+      --error-bg: #fff1f1;
+      --error-border: #f1c1c1;
+      --error-text: #a52c35;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --text: #e3ebf5;
+      --text-secondary: #c0ccda;
+      --page-bg: #111923;
+      --page-glow: #1b2b3c;
+      --surface: #1c2735;
+      --surface-alt: #263547;
+      --muted: #a1b0c2;
+      --line: #354457;
+      --soft-border: #8297b066;
+      --control-border: #71869e;
+      --button-border: #48596d;
+      --hover-bg: #273648;
+      --hover-border: #72859b;
+      --focus: #8db5df;
+      --success-bg: #173323;
+      --success-border: #2d6540;
+      --success-text: #a5e6b3;
+      --error-bg: #3a2226;
+      --error-border: #774047;
+      --error-text: #f1a4aa;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root[data-theme="system"] {
+        color-scheme: dark;
+        --text: #e3ebf5;
+        --text-secondary: #c0ccda;
+        --page-bg: #111923;
+        --page-glow: #1b2b3c;
+        --surface: #1c2735;
+        --surface-alt: #263547;
+        --muted: #a1b0c2;
+        --line: #354457;
+        --soft-border: #8297b066;
+        --control-border: #71869e;
+        --button-border: #48596d;
+        --hover-bg: #273648;
+        --hover-border: #72859b;
+        --focus: #8db5df;
+        --success-bg: #173323;
+        --success-border: #2d6540;
+        --success-text: #a5e6b3;
+        --error-bg: #3a2226;
+        --error-border: #774047;
+        --error-text: #f1a4aa;
+      }
     }
 
     * { box-sizing: border-box; }
@@ -34,8 +102,8 @@
       margin: 0;
       padding: 32px 18px 48px;
       background:
-        radial-gradient(ellipse at 50% 0, #eaf3ff 0, transparent 42rem),
-        #f5f8fc;
+        radial-gradient(ellipse at 50% 0, var(--page-glow) 0, transparent 42rem),
+        var(--page-bg);
     }
 
     button { font: inherit; }
@@ -45,8 +113,33 @@
       margin: 0 auto;
     }
 
+    .theme-control {
+      display: grid;
+      gap: 3px;
+      margin: 0 0 .35rem;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 700;
+    }
+
+    .heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .theme-control select {
+      padding: 5px 8px;
+      border: 1px solid var(--control-border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+    }
+
     .kicker {
-      color: #7889a1;
+      color: var(--muted);
       font-size: .72rem;
       font-weight: 800;
       letter-spacing: .18em;
@@ -72,7 +165,7 @@
       padding: 18px 20px;
       border: 1px solid var(--line);
       border-radius: 16px;
-      background: #fff;
+      background: var(--surface);
       box-shadow: 0 8px 24px #23324708;
     }
 
@@ -85,7 +178,7 @@
     details ol {
       margin: 14px 0 0;
       padding-left: 1.35rem;
-      color: #4b5c72;
+      color: var(--text-secondary);
       line-height: 1.6;
     }
 
@@ -130,8 +223,9 @@
     .ball svg { width: 54px; height: 54px; pointer-events: none; }
     .ball:not(:disabled):hover { background: #8aa1bd20; transform: translateY(-2px); }
     .ball.answer:disabled { opacity: 1; }
-    .ball:focus-visible, .pan-choice:focus-visible, .action:focus-visible {
-      outline: 3px solid #6c91ba;
+    .ball:focus-visible, .pan-choice:focus-visible, .action:focus-visible,
+    .theme-control select:focus-visible {
+      outline: 3px solid var(--focus);
       outline-offset: 2px;
     }
     .ball:disabled { opacity: .38; cursor: not-allowed; }
@@ -139,9 +233,9 @@
     .scale-card {
       margin: 12px 0;
       padding: 14px;
-      border: 1px solid #8297b055;
+      border: 1px solid var(--soft-border);
       border-radius: 18px;
-      background: #fff;
+      background: var(--surface);
     }
 
     .scale-title {
@@ -169,10 +263,10 @@
       width: min(80%, 190px);
       min-height: 48px;
       padding: 8px;
-      border: 1px solid #788fa9;
+      border: 1px solid var(--control-border);
       border-radius: 7px;
-      background: #f4f7fb;
-      color: #26384d;
+      background: var(--surface-alt);
+      color: var(--text);
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -192,17 +286,17 @@
       width: 100%;
       min-height: 44px;
       padding: 10px 16px;
-      border: 1px solid #c8d3df;
+      border: 1px solid var(--button-border);
       border-radius: 7px;
-      background: #fff;
-      color: #29394e;
+      background: var(--surface);
+      color: var(--text);
       font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
       transition: background .15s ease, border-color .15s ease, transform .15s ease;
     }
 
-    .action:hover:not(:disabled) { background: #f6f9fc; border-color: #9fb0c2; }
+    .action:hover:not(:disabled) { background: var(--hover-bg); border-color: var(--hover-border); }
     .action[hidden] { display: none; }
     .action:active:not(:disabled) { transform: translateY(1px); }
     .action.primary, .action.primary:hover:not(:disabled) {
@@ -238,8 +332,8 @@
       border-radius: 10px;
       font-weight: 650;
     }
-    .result.success { border: 1px solid #b7e4c2; background: #edfbf0; color: #237b36; }
-    .result.error { border: 1px solid #f1c1c1; background: #fff1f1; color: #a52c35; }
+    .result.success { border: 1px solid var(--success-border); background: var(--success-bg); color: var(--success-text); }
+    .result.error { border: 1px solid var(--error-border); background: var(--error-bg); color: var(--error-text); }
 
     @media (max-width: 600px) {
       body { padding: 24px 12px 32px; }
@@ -258,6 +352,11 @@
       .pan-choice { min-height: 44px; padding: 6px; font-size: 12px; }
     }
 
+    @media (max-width: 480px) {
+      .heading-row { flex-direction: column; align-items: stretch; gap: 0; }
+      .theme-control { align-self: flex-end; margin-top: 4px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
@@ -267,7 +366,17 @@
   <main class="page">
     <header>
       <div class="kicker">Logic puzzle · Two weighings</div>
-      <h1>The Lighter Eight</h1>
+      <div class="heading-row">
+        <h1>The Lighter Eight</h1>
+        <div class="theme-control">
+          <label for="theme-mode">Theme</label>
+          <select id="theme-mode">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark" selected>Dark</option>
+          </select>
+        </div>
+      </div>
       <p class="sub">Find the one ball that weighs less in exactly two weighings.</p>
     </header>
 
@@ -587,7 +696,24 @@
       document.getElementById("new-puzzle").hidden = guess === null;
     }
 
-    document.getElementById("new-puzzle").addEventListener("click", resetGame);
+    document.getElementById("new-puzzle").addEventListener("click", () => {
+      resetGame();
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    });
+    const themeMode = document.getElementById("theme-mode");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
+    function applyTheme() {
+      const theme = themeMode.value;
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content =
+        theme === "dark" ? "#111923" : theme === "light" ? "#f5f8fc" :
+          prefersDark.matches ? "#111923" : "#f5f8fc";
+    }
+    themeMode.addEventListener("change", applyTheme);
+    prefersDark.addEventListener("change", () => {
+      if (themeMode.value === "system") applyTheme();
+    });
+    applyTheme();
     resetGame();
   </script>
 </body>
